@@ -27,6 +27,7 @@
   --md-code-fg-color: #1d3545;
 
   --vn-heading: #162a3d;
+  --vn-on-accent: #ffffff;
   --vn-card-bg: #ffffff;
   --vn-surface-subtle: #f0f1ec;
   --vn-code-border: rgba(15, 118, 110, 0.15);
@@ -60,6 +61,7 @@
   --md-code-fg-color: #cce7e2;
 
   --vn-heading: #edf3f9;
+  --vn-on-accent: #0e161f;
   --vn-card-bg: #17202b;
   --vn-surface-subtle: #151e28;
   --vn-code-border: rgba(45, 212, 191, 0.16);
@@ -306,7 +308,7 @@
 
 .md-top:hover {
   background: var(--md-accent-fg-color);
-  color: #0e161f;
+  color: var(--vn-on-accent, #ffffff);
   border-color: transparent;
 }
 

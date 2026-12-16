@@ -281,9 +281,14 @@ def convert_line(line):
         sp = split_bilingual(m.group(2))
         if sp:
             en, vi = sp
+            num_m = re.match(r"^(\d+(?:\.\d+)*\.?\s+)(.+)$", en)
+            if num_m and not re.match(r"^\d", vi):
+                prefix, en_body = num_m.group(1), num_m.group(2)
+            else:
+                prefix, en_body = "", en
             return (
-                f'{m.group(1)} {en}<span class="vi-h" '
-                f'data-vi="{html.escape(vi, quote=True)}"></span>'
+                f'{m.group(1)} {prefix}<span class="en-h">{en_body}</span>'
+                f'<span class="vi-h" data-vi="{html.escape(vi, quote=True)}"></span>'
             )
         return line
     m = re.match(r"^\*\*(.+?)\*\*$", line)

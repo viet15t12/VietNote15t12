@@ -1,37 +1,40 @@
-/* Bilingual helper: translation toggle + popup when text is selected.
- * Translations are the ones already embedded in the page (no browser translate). */
+/* Bilingual helper: 3 reading modes (EN / EN-VI / VI) + selection popup in EN mode.
+ * Translations are already embedded in the page (no browser translate). */
 (function () {
   "use strict";
 
-  var KEY = "bi-show-vi";
+  var MODE_KEY = "bi-mode";
+  var LEGACY_KEY = "bi-show-vi";
   var HEADINGS = "h1,h2,h3,h4,h5,h6";
-  var btn = null;
+  var MODES = [
+    { id: "en", label: "EN", title: "100% tiếng Anh (quét chọn để xem bản dịch tiếng Việt)" },
+    { id: "bi", label: "EN/VI", title: "Song ngữ Anh - Việt" },
+    { id: "vi", label: "VI", title: "100% tiếng Việt" }
+  ];
+
+  var currentMode = "en";
+  var buttons = {};
   var popup = null;
   var timer = null;
   var mouseDown = false;
 
-  function load() {
-    try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; }
+  function loadMode() {
+    try {
+      var saved = localStorage.getItem(MODE_KEY);
+      if (saved === "en" || saved === "bi" || saved === "vi") return saved;
+      if (localStorage.getItem(LEGACY_KEY) === "1") return "bi";
+    } catch (e) { /* ignore */ }
+    return "en";
   }
-  function save(v) {
-    try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) { /* ignore */ }
+
+  function saveMode(mode) {
+    try { localStorage.setItem(MODE_KEY, mode); } catch (e) { /* ignore */ }
   }
-  function isOn() {
-    return document.body.classList.contains("show-vi");
-  }
+
   function esc(s) {
     var d = document.createElement("div");
     d.textContent = s;
     return d.innerHTML;
-  }
-
-  function setOn(on) {
-    document.body.classList.toggle("show-vi", on);
-    if (btn) {
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.textContent = on ? "Ẩn bản dịch" : "Dịch (VI)";
-    }
-    hidePopup();
   }
 
   function hidePopup() {
@@ -41,7 +44,19 @@
     }
   }
 
-  /* Which translated blocks does this selection touch? */
+  function setMode(mode) {
+    currentMode = mode;
+    document.body.dataset.biMode = mode;
+    document.body.classList.toggle("show-vi", mode === "bi");
+    MODES.forEach(function (m) {
+      if (buttons[m.id]) {
+        buttons[m.id].setAttribute("aria-pressed", m.id === mode ? "true" : "false");
+      }
+    });
+    hidePopup();
+  }
+
+  /* Which translated blocks does this selection touch? (Used in EN mode only.) */
   function collect(range) {
     var anc = range.commonAncestorContainer;
     var root = anc.nodeType === 1 ? anc : anc.parentElement;
@@ -94,9 +109,14 @@
   }
 
   function check() {
+    // Only show Vietnamese popup when in EN mode.
+    if (currentMode !== "en") {
+      hidePopup();
+      return;
+    }
     var sel = window.getSelection();
     if (sel && sel.anchorNode && popup && popup.contains(sel.anchorNode)) return;
-    if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !sel.toString().trim() || isOn()) {
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !sel.toString().trim()) {
       hidePopup();
       return;
     }
@@ -116,25 +136,37 @@
   }
 
   function init() {
-    // Monolingual pages have nothing to translate: no button, no popup.
+    // Monolingual pages have nothing to translate: no switcher, no popup.
     if (!document.querySelector(".bi, .vi-h")) return;
-    var header = document.querySelector(".md-header__inner");
-    btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "bi-toggle";
-    btn.title = "Hiện / ẩn bản dịch tiếng Việt cho toàn trang";
-    btn.addEventListener("click", function () {
-      var on = !isOn();
-      save(on);
-      setOn(on);
+
+    var switcher = document.createElement("div");
+    switcher.className = "bi-switcher";
+    switcher.setAttribute("role", "group");
+    switcher.setAttribute("aria-label", "Chế độ ngôn ngữ");
+
+    MODES.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "bi-mode-btn";
+      b.textContent = m.label;
+      b.title = m.title;
+      b.addEventListener("click", function () {
+        saveMode(m.id);
+        setMode(m.id);
+      });
+      buttons[m.id] = b;
+      switcher.appendChild(b);
     });
+
+    var header = document.querySelector(".md-header__inner");
     if (header) {
-      header.insertBefore(btn, header.querySelector(".md-search"));
+      header.insertBefore(switcher, header.querySelector(".md-search"));
     } else {
-      btn.classList.add("bi-float");
-      document.body.appendChild(btn);
+      switcher.classList.add("bi-float");
+      document.body.appendChild(switcher);
     }
-    setOn(load());
+
+    setMode(loadMode());
 
     document.addEventListener("mousedown", function (e) {
       if (popup && popup.contains(e.target)) return;

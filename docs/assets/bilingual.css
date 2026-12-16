@@ -1,10 +1,18 @@
-/* English by default: the Vietnamese side is hidden until requested. */
+/* ==========================================================================
+   Bilingual reading modes:
+   - EN (default): 100% English + highlight text to see Vietnamese popup
+   - EN/VI (data-bi-mode="bi"): English with Vietnamese shown beneath each block
+   - VI (data-bi-mode="vi"): 100% Vietnamese (no selection popup)
+   ========================================================================== */
+
+/* ---------- Default: EN mode ---------- */
 .md-typeset .bi .vi,
 .md-typeset .vi-h {
   display: none;
 }
 
-/* Translation mode (button): show the prepared Vietnamese under each block. */
+/* ---------- EN/VI mode (bilingual) ---------- */
+body[data-bi-mode="bi"] .md-typeset .bi:not(.bi-inline) .vi,
 body.show-vi .md-typeset .bi:not(.bi-inline) .vi {
   display: block;
   margin: 0.25em 0 0.55em;
@@ -15,7 +23,8 @@ body.show-vi .md-typeset .bi:not(.bi-inline) .vi {
   line-height: 1.65;
 }
 
-/* Inside tables: keep Vietnamese neatly tucked below English in each cell. */
+body[data-bi-mode="bi"] .md-typeset td .bi:not(.bi-inline) .vi,
+body[data-bi-mode="bi"] .md-typeset th .bi:not(.bi-inline) .vi,
 body.show-vi .md-typeset td .bi:not(.bi-inline) .vi,
 body.show-vi .md-typeset th .bi:not(.bi-inline) .vi {
   margin: 0.3em 0 0;
@@ -24,19 +33,23 @@ body.show-vi .md-typeset th .bi:not(.bi-inline) .vi {
   font-size: 0.9em;
 }
 
+body[data-bi-mode="bi"] .md-typeset .bi-inline .vi,
 body.show-vi .md-typeset .bi-inline .vi {
   display: inline;
   color: var(--md-default-fg-color--light);
 }
 
-.md-typeset .bi-inline .vi::before {
+body[data-bi-mode="bi"] .md-typeset .bi-inline .vi::before,
+body.show-vi .md-typeset .bi-inline .vi::before {
   content: " / ";
 }
 
+body[data-bi-mode="bi"] .md-typeset .vi-h,
 body.show-vi .md-typeset .vi-h {
   display: inline;
 }
 
+body[data-bi-mode="bi"] .md-typeset .vi-h::after,
 body.show-vi .md-typeset .vi-h::after {
   content: attr(data-vi);
   display: block;
@@ -47,42 +60,98 @@ body.show-vi .md-typeset .vi-h::after {
   color: var(--md-default-fg-color--light);
 }
 
-/* Toggle button (placed in the header by bilingual.js). */
-.bi-toggle {
+/* ---------- VI mode (100% Vietnamese) ---------- */
+body[data-bi-mode="vi"] .md-typeset .bi:has(.vi) .en {
+  display: none;
+}
+
+body[data-bi-mode="vi"] .md-typeset .bi .vi {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+body[data-bi-mode="vi"] .md-typeset .bi-inline .vi::before {
+  content: none;
+}
+
+body[data-bi-mode="vi"] .md-typeset .en-h {
+  display: none;
+}
+
+body[data-bi-mode="vi"] .md-typeset .vi-h {
+  display: inline;
+}
+
+body[data-bi-mode="vi"] .md-typeset .vi-h::after {
+  content: attr(data-vi);
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+/* ---------- 3-mode segmented switcher in header ---------- */
+.bi-switcher {
+  display: inline-flex;
+  align-items: center;
   align-self: center;
   margin-left: 0.45rem;
-  padding: 0.22rem 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.42);
+  padding: 0.14rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
-  color: inherit;
-  font: 600 0.7rem/1.4 var(--md-text-font-family, sans-serif);
+  gap: 0.1rem;
+  flex-shrink: 0;
+}
+
+.bi-mode-btn {
+  padding: 0.16rem 0.58rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  font: 600 0.66rem/1.4 var(--md-text-font-family, sans-serif);
+  letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, color 0.15s;
 }
 
-.bi-toggle:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.7);
+.bi-mode-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
 }
 
-.bi-toggle[aria-pressed="true"] {
+.bi-mode-btn[aria-pressed="true"] {
   background: var(--md-accent-fg-color);
-  color: #0e161f;
-  border-color: transparent;
+  color: var(--vn-on-accent, #ffffff);
 }
 
-.bi-toggle.bi-float {
+.bi-switcher.bi-float {
   position: fixed;
   right: 1rem;
   bottom: 1rem;
   z-index: 5;
-  background: var(--md-default-bg-color);
+  background: var(--vn-card-bg, var(--md-default-bg-color));
+  border-color: var(--md-default-fg-color--lightest);
+}
+
+.bi-switcher.bi-float .bi-mode-btn {
   color: var(--md-default-fg-color);
 }
 
-/* Popup shown when the reader selects text. */
+.bi-switcher.bi-float .bi-mode-btn[aria-pressed="true"] {
+  color: var(--vn-on-accent, #ffffff);
+}
+
+/* ---------- Popup shown when the reader selects text in EN mode ---------- */
 .bi-popup {
   position: absolute;
   z-index: 1000;
