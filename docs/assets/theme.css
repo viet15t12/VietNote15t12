@@ -293,23 +293,19 @@
 
 /* ---------- Nút Back-to-top: đặt gọn góc dưới phải, không che nội dung ---------- */
 .md-top {
-  inset-block-start: auto;
-  inset-inline-start: auto;
-  inset-block-end: 1.4rem;
-  inset-inline-end: 1.4rem;
-  top: auto;
-  left: auto;
-  bottom: 1.4rem;
-  right: 1.4rem;
-  margin-inline-start: 0;
-  margin-left: 0;
-  height: auto;
-  transform: none;
+  position: fixed !important;
+  top: auto !important;
+  left: auto !important;
+  bottom: 1.4rem !important;
+  right: 1.4rem !important;
+  margin: 0 !important;
+  height: auto !important;
+  transform: none !important;
   border: 1px solid var(--md-default-fg-color--lightest);
   background: var(--vn-card-bg);
   color: var(--md-default-fg-color);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
-  transition: opacity 0.2s, transform 0.2s, background-color 0.15s, color 0.15s;
+  transition: opacity 0.2s, background-color 0.15s, color 0.15s;
 }
 
 .md-top:hover {
