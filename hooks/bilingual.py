@@ -75,11 +75,129 @@ def split_bilingual(s):
     return None
 
 
-def group_sub(m):
-    en, vi = [], []
-    for t in TOK.finditer(m.group(0)):
-        (en if t.group(1) == "RoyalBlue" else vi).append(t.group(2).strip())
-    return bi(" ".join(en), " ".join(vi))
+def extract_braced(s, start):
+    """Given s[start] == '{', return (content, index_after_closing_brace) or None."""
+    if start >= len(s) or s[start] != "{":
+        return None
+    depth = 0
+    i = start
+    while i < len(s):
+        if s[i] == "\\" and i + 1 < len(s):
+            i += 2
+            continue
+        if s[i] == "{":
+            depth += 1
+        elif s[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return s[start + 1 : i], i + 1
+        i += 1
+    return None
+
+
+def parse_color_token(s, start):
+    """Parse $\\color{RoyalBlue|#374151}{...}$ starting at s[start]."""
+    prefix = "$\\color{"
+    if not s.startswith(prefix, start):
+        return None
+    c_start = start + len(prefix)
+    c_end = s.find("}", c_start)
+    if c_end == -1:
+        return None
+    color = s[c_start:c_end]
+    if color not in ("RoyalBlue", "#374151"):
+        return None
+    body = extract_braced(s, c_end + 1)
+    if body is None:
+        return None
+    inner, after_brace = body
+    if after_brace >= len(s) or s[after_brace] != "$":
+        return None
+    return color, inner, after_brace + 1
+
+
+def html_esc(text):
+    """HTML-escape text and neutralize '$' so arithmatex never treats it as math."""
+    return html.escape(text).replace("$", "&#36;")
+
+
+def latex_to_html(s):
+    """Convert inline LaTeX (\\text, \\textbf, \\texttt, \\footnotesize) to HTML."""
+    out = []
+    i = 0
+    n = len(s)
+    while i < n:
+        if s[i] == "\\":
+            if i + 1 < n and s[i + 1] in "_${}&%#":
+                out.append(html_esc(s[i + 1]))
+                i += 2
+                continue
+            m = re.match(r"\\(footnotesize|textbf|texttt|text)\b\s*", s[i:])
+            if m:
+                cmd = m.group(1)
+                j = i + m.end()
+                if cmd == "footnotesize":
+                    i = j
+                    continue
+                res = extract_braced(s, j)
+                if res is not None:
+                    inner, end_j = res
+                    if cmd == "texttt":
+                        code = re.sub(r"\\([_${}&%#])", r"\1", inner)
+                        out.append(f"<code>{html_esc(code)}</code>")
+                    elif cmd == "textbf":
+                        out.append(f"<strong>{latex_to_html(inner)}</strong>")
+                    elif cmd == "text":
+                        out.append(latex_to_html(inner))
+                    i = end_j
+                    continue
+        out.append(html_esc(s[i]))
+        i += 1
+    return "".join(out)
+
+
+def render_color_body(inner):
+    """Render body of $\\color{...}{inner}$, preserving legacy plain \\textbf{...}."""
+    stripped = inner.strip()
+    if stripped.startswith("\\textbf{"):
+        res = extract_braced(stripped, len("\\textbf"))
+        if res is not None and res[1] == len(stripped) and "\\" not in res[0]:
+            return html.escape(res[0].strip())
+    return latex_to_html(inner).strip()
+
+
+def replace_color_groups(text):
+    """Replace consecutive $\\color{RoyalBlue|#374151}{...}$ tokens glued by <br>."""
+    out = []
+    i = 0
+    n = len(text)
+    br_re = re.compile(r"\s*<br\s*/?>\s*")
+    while i < n:
+        idx = text.find("$\\color{", i)
+        if idx == -1:
+            out.append(text[i:])
+            break
+        tok = parse_color_token(text, idx)
+        if tok is None:
+            out.append(text[i : idx + 8])
+            i = idx + 8
+            continue
+        out.append(text[i:idx])
+        en, vi = [], []
+        color, inner, pos = tok
+        (en if color == "RoyalBlue" else vi).append(render_color_body(inner))
+        while True:
+            m = br_re.match(text, pos)
+            if not m:
+                break
+            nxt = parse_color_token(text, m.end())
+            if nxt is None:
+                break
+            color, inner, pos = nxt
+            (en if color == "RoyalBlue" else vi).append(render_color_body(inner))
+        out.append(bi(" ".join(en), " ".join(vi)))
+        i = pos
+    return "".join(out)
 
 
 def split_cells(line):
@@ -94,6 +212,8 @@ def paren_sub(m):
 
 
 def convert_cell(cell):
+    if "\\color{" in cell or '<span class="bi' in cell:
+        return cell
     if "`" in cell:
         return PAREN_PAIR.sub(paren_sub, cell)
     sp = split_bilingual(cell)
@@ -180,12 +300,13 @@ def convert_chunk(lines):
         lambda m: (m.group(1) or "") + bi(m.group(2).strip(), m.group(3).strip()),
         "\n".join(lines),
     )
-    return GROUP.sub(group_sub, text).split("\n")
+    return replace_color_groups(text).split("\n")
 
 
 def on_page_markdown(markdown, page, config, files):
-    # Opt-in: only pages with `bilingual: true` in their front matter.
-    if not (getattr(page, "meta", None) or {}).get("bilingual"):
+    # Opt-in via `bilingual: true` front matter, or auto-detect $\color{RoyalBlue}{...}$ blocks.
+    is_bi = bool((getattr(page, "meta", None) or {}).get("bilingual"))
+    if not is_bi and "$\\color{RoyalBlue}{" not in markdown:
         return markdown
     out, chunk, fence = [], [], False
 
