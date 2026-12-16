@@ -12,21 +12,13 @@
 
 <div class="grid cards vn-lpic" markdown>
 
--   **101.1 Hardware settings**
+-   **Topic 101: System Architecture**
 
     ---
 
-    BIOS/UEFI, sysfs, udev, dbus, `lspci`, `lsusb` và kernel module.
+    Objectives 101.1, 101.2, 101.3: phần cứng, BIOS/UEFI, GRUB, SysVinit, systemd và tắt/khởi động lại hệ thống.
 
-    [:octicons-arrow-right-24: Đọc bài](101-1-hardware.md)
-
--   **101.2 Boot the system**
-
-    ---
-
-    BIOS/UEFI, GRUB, initramfs, SysVinit, systemd, `dmesg` và `journalctl`.
-
-    [:octicons-arrow-right-24: Đọc bài](101-2-boot-the-system.md)
+    [:octicons-arrow-right-24: Đọc bài](topic-101-system-architecture.md)
 
 </div>
 
