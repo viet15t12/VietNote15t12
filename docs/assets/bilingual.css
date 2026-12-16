@@ -7,17 +7,28 @@
 /* Translation mode (button): show the prepared Vietnamese under each block. */
 body.show-vi .md-typeset .bi:not(.bi-inline) .vi {
   display: block;
-  margin: 0.15em 0 0.6em;
-  padding-left: 0.6rem;
-  border-left: 3px solid var(--md-accent-fg-color);
+  margin: 0.25em 0 0.55em;
+  padding-left: 0.65rem;
+  border-left: 2.5px solid var(--md-accent-fg-color);
   color: var(--md-default-fg-color--light);
-  font-size: 0.92em;
+  font-size: 0.91em;
+  line-height: 1.65;
+}
+
+/* Inside tables: keep Vietnamese neatly tucked below English in each cell. */
+body.show-vi .md-typeset td .bi:not(.bi-inline) .vi,
+body.show-vi .md-typeset th .bi:not(.bi-inline) .vi {
+  margin: 0.3em 0 0;
+  padding-left: 0.55rem;
+  border-left-width: 2px;
+  font-size: 0.9em;
 }
 
 body.show-vi .md-typeset .bi-inline .vi {
   display: inline;
   color: var(--md-default-fg-color--light);
 }
+
 .md-typeset .bi-inline .vi::before {
   content: " / ";
 }
@@ -25,11 +36,12 @@ body.show-vi .md-typeset .bi-inline .vi {
 body.show-vi .md-typeset .vi-h {
   display: inline;
 }
+
 body.show-vi .md-typeset .vi-h::after {
   content: attr(data-vi);
   display: block;
-  margin-top: 0.2em;
-  font-size: 0.62em;
+  margin-top: 0.22em;
+  font-size: 0.64em;
   font-weight: 400;
   letter-spacing: 0;
   color: var(--md-default-fg-color--light);
@@ -38,26 +50,29 @@ body.show-vi .md-typeset .vi-h::after {
 /* Toggle button (placed in the header by bilingual.js). */
 .bi-toggle {
   align-self: center;
-  margin-left: 0.4rem;
-  padding: 0.15rem 0.75rem;
-  border: 1px solid currentColor;
-  border-radius: 1rem;
-  background: transparent;
+  margin-left: 0.45rem;
+  padding: 0.22rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
   color: inherit;
   font: 600 0.7rem/1.4 var(--md-text-font-family, sans-serif);
   white-space: nowrap;
   cursor: pointer;
-  opacity: 0.9;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
+
 .bi-toggle:hover {
-  opacity: 1;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.7);
 }
+
 .bi-toggle[aria-pressed="true"] {
-  background: var(--md-primary-bg-color);
-  color: var(--md-primary-fg-color);
+  background: var(--md-accent-fg-color);
+  color: #0e161f;
   border-color: transparent;
-  opacity: 1;
 }
+
 .bi-toggle.bi-float {
   position: fixed;
   right: 1rem;
@@ -72,24 +87,27 @@ body.show-vi .md-typeset .vi-h::after {
   position: absolute;
   z-index: 1000;
   max-width: min(30rem, calc(100vw - 16px));
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.85rem;
   border: 1px solid var(--md-default-fg-color--lightest);
   border-left: 3px solid var(--md-accent-fg-color);
-  border-radius: 0.3rem;
-  background: var(--md-default-bg-color);
+  border-radius: 0.45rem;
+  background: var(--vn-card-bg, var(--md-default-bg-color));
   color: var(--md-default-fg-color);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
-  font-size: 0.8rem;
-  line-height: 1.5;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  font-size: 0.82rem;
+  line-height: 1.55;
 }
+
 .bi-popup-label {
   display: block;
-  margin-bottom: 0.15rem;
+  margin-bottom: 0.18rem;
   font-size: 0.65rem;
+  font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--md-default-fg-color--light);
+  color: var(--md-accent-fg-color);
 }
+
 .bi-popup-item + .bi-popup-item {
   margin-top: 0.5rem;
   padding-top: 0.5rem;

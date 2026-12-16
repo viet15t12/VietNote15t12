@@ -7,12 +7,16 @@ site_description: Study notes (LPIC, CCNA, AWS, PTIT) - English by default, with
 theme:
   name: material
   language: en
+  font:
+    text: Inter
+    code: JetBrains Mono
   logo: assets/img/logo.svg
   favicon: assets/img/favicon.svg
   features:
     - content.code.copy
     - content.tabs.link
     - navigation.footer
+    - navigation.tracking
     - search.highlight
     - search.suggest
     - navigation.sections
@@ -68,6 +72,7 @@ markdown_extensions:
   - md_in_html
   - toc:
       permalink: true
+      toc_depth: 3
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.inlinehilite

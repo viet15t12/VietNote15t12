@@ -117,8 +117,14 @@ def parse_color_token(s, start):
 
 
 def html_esc(text):
-    """HTML-escape text and neutralize '$' so arithmatex never treats it as math."""
-    return html.escape(text).replace("$", "&#36;")
+    """HTML-escape text and neutralize Markdown/arithmatex/emoji triggers."""
+    return (
+        html.escape(text)
+        .replace("$", "&#36;")
+        .replace("*", "&#42;")
+        .replace("_", "&#95;")
+        .replace(":", "&#58;")
+    )
 
 
 def latex_to_html(s):
@@ -285,7 +291,7 @@ def convert_line(line):
         inner = m.group(1)
         colon = ":" if inner.endswith(":") else ""
         sp = split_bilingual(inner.rstrip(":"))
-        if sp:
+        if sp and VIET.search(sp[1]) and sp[0].count("(") == sp[0].count(")"):
             return bi(f"<strong>{sp[0]}{colon}</strong>", f"{sp[1]}{colon}")
     return line
 
@@ -300,7 +306,54 @@ def convert_chunk(lines):
         lambda m: (m.group(1) or "") + bi(m.group(2).strip(), m.group(3).strip()),
         "\n".join(lines),
     )
-    return replace_color_groups(text).split("\n")
+    rendered = replace_color_groups(text).split("\n")
+    # Separate consecutive standalone bilingual paragraphs (e.g. numbered steps, Q/A)
+    spaced = []
+    for line in rendered:
+        if (
+            spaced
+            and spaced[-1].startswith('<span class="bi">')
+            and line.startswith('<span class="bi">')
+        ):
+            spaced.append("")
+        spaced.append(line)
+    return spaced
+
+
+def demote_extra_h1s(lines):
+    """If a page has multiple H1 headings, demote headings after the first H1
+    by one level so MkDocs Material's right-hand TOC populates properly."""
+    h1_count = 0
+    fence = False
+    for line in lines:
+        if line.lstrip().startswith("```"):
+            fence = not fence
+        elif not fence and re.match(r"^#\s+", line):
+            h1_count += 1
+    if h1_count <= 1:
+        return lines
+    out = []
+    seen_first_h1 = False
+    fence = False
+    for line in lines:
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            out.append(line)
+        elif fence:
+            out.append(line)
+        else:
+            m = re.match(r"^(#{1,5})(\s+.*)$", line)
+            if m:
+                if m.group(1) == "#" and not seen_first_h1:
+                    seen_first_h1 = True
+                    out.append(line)
+                elif seen_first_h1:
+                    out.append("#" + line)
+                else:
+                    out.append(line)
+            else:
+                out.append(line)
+    return out
 
 
 def on_page_markdown(markdown, page, config, files):
@@ -308,6 +361,7 @@ def on_page_markdown(markdown, page, config, files):
     is_bi = bool((getattr(page, "meta", None) or {}).get("bilingual"))
     if not is_bi and "$\\color{RoyalBlue}{" not in markdown:
         return markdown
+    lines = demote_extra_h1s(markdown.split("\n"))
     out, chunk, fence = [], [], False
 
     def flush():
@@ -315,7 +369,7 @@ def on_page_markdown(markdown, page, config, files):
             out.extend(convert_chunk(chunk))
             chunk.clear()
 
-    for line in markdown.split("\n"):
+    for line in lines:
         if line.lstrip().startswith("```"):
             if not fence:
                 flush()
