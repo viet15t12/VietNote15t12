@@ -1,0 +1,6 @@
+{
+  "title": "CCNA",
+  "description": "Cisco Certified Network Associate",
+  "root": true,
+  "pages": ["index"]
+}

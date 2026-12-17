@@ -1,0 +1,139 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+@import 'katex/dist/katex.min.css';
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ==========================================================================
+   Refined, low-fatigue reading palette (light & dark)
+   ========================================================================== */
+:root {
+  --fd-layout-width: 100vw;
+  --color-fd-background: hsl(0, 0%, 99%);
+  --color-fd-foreground: hsl(222, 32%, 14%);
+  --color-fd-card: hsl(0, 0%, 100%);
+  --color-fd-muted-foreground: hsl(220, 12%, 44%);
+  --color-fd-primary: hsl(221, 68%, 45%);
+  --color-fd-primary-foreground: hsl(0, 0%, 100%);
+  --color-fd-border: hsl(220, 16%, 90%);
+}
+
+.dark {
+  --color-fd-background: hsl(222, 22%, 9%);
+  --color-fd-foreground: hsl(215, 22%, 91%);
+  --color-fd-card: hsl(222, 20%, 12%);
+  --color-fd-muted-foreground: hsl(218, 12%, 64%);
+  --color-fd-primary: hsl(217, 88%, 68%);
+  --color-fd-primary-foreground: hsl(222, 47%, 11%);
+  --color-fd-border: hsl(220, 16%, 20%);
+}
+
+body {
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ==========================================================================
+   Prose, tables & math polish (desktop + mobile)
+   ========================================================================== */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.prose thead th {
+  background: color-mix(in srgb, var(--color-fd-secondary) 75%, transparent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.prose tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--color-fd-secondary) 35%, transparent);
+}
+
+.prose th,
+.prose td {
+  border-color: var(--color-fd-border);
+  vertical-align: top;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================================================
+   Bilingual reading modes (html[data-lang-mode="en" | "both" | "vi"])
+   ========================================================================== */
+
+/* Default (en): hide Vietnamese translations */
+[data-bilingual-pair] [data-lang='vi'] {
+  display: none;
+}
+
+/* Both (en + vi): show Vietnamese subtly beneath English */
+html[data-lang-mode='both']
+  [data-bilingual-pair]:not([data-bilingual-inline='true'])
+  [data-lang='vi'] {
+  display: block;
+  margin-top: 0.3em;
+  padding-left: 0.7rem;
+  border-left: 2px solid color-mix(in srgb, var(--color-fd-primary) 55%, transparent);
+  color: var(--color-fd-muted-foreground);
+  font-size: 0.91em;
+  line-height: 1.62;
+}
+
+html[data-lang-mode='both']
+  :is(td, th)
+  [data-bilingual-pair]:not([data-bilingual-inline='true'])
+  [data-lang='vi'] {
+  margin-top: 0.28em;
+  padding-left: 0.55rem;
+  font-size: 0.89em;
+}
+
+html[data-lang-mode='both']
+  [data-bilingual-pair][data-bilingual-inline='true']
+  [data-lang='vi'] {
+  display: inline;
+  color: var(--color-fd-muted-foreground);
+}
+
+html[data-lang-mode='both']
+  [data-bilingual-pair][data-bilingual-inline='true']
+  [data-lang='vi']::before {
+  content: ' / ';
+  opacity: 0.7;
+}
+
+/* VI only: hide English inside pairs, render Vietnamese as primary text */
+html[data-lang-mode='vi']
+  [data-bilingual-pair]:has([data-lang='vi'])
+  [data-lang='en'] {
+  display: none;
+}
+
+html[data-lang-mode='vi'] [data-bilingual-pair] [data-lang='vi'] {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+html[data-lang-mode='vi']
+  [data-bilingual-pair][data-bilingual-inline='true']
+  [data-lang='vi']::before {
+  content: none;
+}

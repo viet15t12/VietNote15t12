@@ -1,0 +1,6 @@
+{
+  "title": "PTIT",
+  "description": "Ghi chú các môn học PTIT",
+  "root": true,
+  "pages": ["index", "ktmt", "vi_xu_ly", "toan_roi_lac"]
+}

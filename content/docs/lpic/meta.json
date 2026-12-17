@@ -1,0 +1,6 @@
+{
+  "title": "LPIC-1",
+  "description": "Linux Professional Institute Certification",
+  "root": true,
+  "pages": ["index", "topic-101-system-architecture"]
+}
